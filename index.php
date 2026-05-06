@@ -6,6 +6,29 @@ $error = filter_input(INPUT_GET, 'error', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
 $query = "SELECT * FROM tb_absensi ORDER BY id DESC";
 $result = $conn->query($query);
+
+// Hitung statistik
+$total_siswa = 0;
+$total_hadir = 0;
+$total_tidak = 0;
+$total_izin = 0;
+$total_sakit = 0;
+
+if ($result && $result->num_rows > 0) {
+    $records = [];
+    while ($row = $result->fetch_assoc()) {
+        $records[] = $row;
+        $total_siswa++;
+        switch ($row['status']) {
+            case 'Hadir': $total_hadir++; break;
+            case 'Tidak Hadir': $total_tidak++; break;
+            case 'Izin': $total_izin++; break;
+            case 'Sakit': $total_sakit++; break;
+        }
+    }
+    // Reset pointer result
+    $result->data_seek(0);
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -30,11 +53,39 @@ $result = $conn->query($query);
         .message { margin-bottom: 16px; padding: 10px; border-radius: 4px; }
         .message.success { background: #e6ffea; border: 1px solid #b3ffcc; color: #006600; }
         .message.error { background: #ffe6e6; border: 1px solid #ffb3b3; color: #a80000; }
+        .stat-container {display: flex;gap: 15px;font-family: Arial, sans-serif;padding: 20px;}
+        .card {background: #f9f9f9;border: 1px solid #ddd;border-radius: 10px;padding: 20px;flex: 1;text-align: center;}
+        .num {font-size: 24px;-weight: bold;display: block;}
+        .txt {color: #666;font-size: 14px;}
+</style>
     </style>
 </head>
 <body>
     <div class="container">
         <h1>Daftar Absensi</h1>
+
+        <div class="stat-container">
+    <div class="card">
+        <span class="num"><?= $total_siswa; ?></span>
+        <span class="txt">Total Data</span>
+    </div>
+    <div class="card">
+        <span class="num" style="color: green;"><?= $total_hadir; ?></span>
+        <span class="txt">Hadir</span>
+    </div>
+    <div class="card">
+        <span class="num" style="color: red;"><?= $total_tidak; ?></span>
+        <span class="txt">Alpa</span>
+    </div>
+    <div class="card">
+        <span class="num" style="color: blue;"><?= $total_izin; ?></span>
+        <span class="txt">Izin</span>
+    </div>
+    <div class="card">
+        <span class="num" style="color: orange;"><?= $total_sakit; ?></span>
+        <span class="txt">Sakit</span>
+    </div>
+</div>
 
         <?php if ($message): ?>
             <div class="message success"><?php echo htmlspecialchars($message); ?></div>
